@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osztály Sorsoló</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-hover: #2980b9;
+            --success: #2ecc71;
+            --success-hover: #27ae60;
+            --warning: #f39c12;
+            --warning-hover: #d35400;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text);
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .description {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f1f4f8;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn-blue { background-color: var(--primary); }
+        .btn-blue:hover { background-color: var(--primary-hover); }
+        
+        .btn-green { background-color: var(--success); }
+        .btn-green:hover { background-color: var(--success-hover); }
+        
+        .btn-orange { background-color: var(--warning); }
+        .btn-orange:hover { background-color: var(--warning-hover); }
+
+        .group-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 5px 5px 5px 15px;
+            border-radius: 6px;
+            border: 1px solid #dcdde1;
+        }
+
+        input[type="number"] {
+            padding: 8px;
+            width: 60px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            min-height: 100px;
+            transition: all 0.3s;
+        }
+
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        /* Result Styles */
+        .winner-box {
+            text-align: center;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .winner-name {
+            font-size: 3em;
+            color: #e74c3c;
+            font-weight: 800;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .ordered-list {
+            column-count: 2;
+            column-gap: 40px;
+            font-size: 1.1em;
+        }
+        .ordered-list li {
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #bdc3c7;
+        }
+
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .group-card {
+            background: white;
+            padding: 20px;
+            border-top: 5px solid var(--primary);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .group-card h3 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        .group-card ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .ordered-list { column-count: 1; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .group-control { justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎲 Osztály Sorsoló</h1>
+    <p class="description">Írd be a diákok nevét (minden nevet új sorba), majd válaszd ki a kívánt funkciót!</p>
+
+    <div class="input-group">
+        <textarea id="studentsList" placeholder="Példa:
+Kovács Anna
+Nagy Péter
+Szabó Gábor
+Tóth Zsófia
+..."></textarea>
+    </div>
+
+    <div class="controls">
+        <button class="btn-blue" onclick="shuffleOrder()">🔄 Véletlen sorrend</button>
+        
+        <button class="btn-orange" onclick="pickOne()">🎯 Egy diák sorsolása</button>
+
+        <div class="group-control">
+            <label for="groupCount">Csoportok száma:</label>
+            <input type="number" id="groupCount" value="3" min="1">
+            <button class="btn-green" onclick="createGroups()">👥 Csoportosítás</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <p style="text-align: center; color: #7f8c8d; font-style: italic;">Ide kerül az eredmény...</p>
+    </div>
+</div>
+
+<script>
+    // Segédfüggvény: bekért nevek beolvasása és tisztítása
+    function getStudents() {
+        const text = document.getElementById('studentsList').value;
+        // Szétválasztás sortörésenként, felesleges szóközök levágása, üres sorok kiszűrése
+        return text.split('\n')
+                   .map(name => name.trim())
+                   .filter(name => name.length > 0);
+    }
+
+    // Segédfüggvény: Fisher-Yates keverő algoritmus
+    function shuffleArray(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    // Segédfüggvény: Eredmény megjelenítése vagy hibaüzenet
+    function render(content) {
+        document.getElementById('result').innerHTML = content;
+    }
+
+    function showError(msg) {
+        render(`<div class="error">⚠️ ${msg}</div>`);
+    }
+
+    // 1. FUNKCIÓ: Diákok random sorrendbe tétele
+    function shuffleOrder() {
+        const students = getStudents();
+        if (students.length === 0) return showError("Kérlek, adj meg legalább egy diákot!");
+
+        const shuffled = shuffleArray([...students]);
+        
+        let html = `<h2>Véletlenszerű sorrend (${shuffled.length} fő):</h2>`;
+        html += `<ol class="ordered-list">`;
+        shuffled.forEach(student => {
+            html += `<li>${student}</li>`;
+        });
+        html += `</ol>`;
+        
+        render(html);
+    }
+
+    // 2. FUNKCIÓ: Egyetlen diák sorsolása
+    function pickOne() {
+        const students = getStudents();
+        if (students.length === 0) return showError("Kérlek, adj meg legalább egy diákot!");
+
+        const winnerIndex = Math.floor(Math.random() * students.length);
+        const winner = students[winnerIndex];
+
+        render(`
+            <div class="winner-box">
+                <h3>A szerencsés kiválasztott:</h3>
+                <div class="winner-name">🎉 ${winner} 🎉</div>
+            </div>
+        `);
+    }
+
+    // 3. FUNKCIÓ: Csoportokba osztás
+    function createGroups() {
+        const students = getStudents();
+        if (students.length === 0) return showError("Kérlek, adj meg legalább egy diákot!");
+
+        const groupCount = parseInt(document.getElementById('groupCount').value);
+        if (isNaN(groupCount) || groupCount < 1) {
+            return showError("Érvénytelen csoportszám!");
+        }
+        if (groupCount > students.length) {
+            return showError("Több csoportot kértél, mint ahány diák van!");
+        }
+
+        const shuffled = shuffleArray([...students]);
+        
+        // Üres csoportok létrehozása
+        const groups = Array.from({ length: groupCount }, () => []);
+        
+        // Diákok szétosztása "kártyaosztás" szerűen
+        shuffled.forEach((student, index) => {
+            groups[index % groupCount].push(student);
+        });
+
+        let html = `<h2>${groupCount} Csoport beosztása:</h2><div class="groups-grid">`;
+        groups.forEach((group, index) => {
+            html += `
+                <div class="group-card">
+                    <h3>${index + 1}. Csoport (${group.length} fő)</h3>
+                    <ul>
+                        ${group.map(s => `<li>${s}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        });
+        html += `</div>`;
+
+        render(html);
+    }
+</script>
+
+</body>
+</html>
